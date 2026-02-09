@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calgary Home Energy Decision Tool</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <h1>Calgary Home Energy Decision Tool</h1>
+      <p class="tagline">Compare heating, cooling & solar options for your home</p>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container">
+      <section class="disclaimer-banner">
+        <strong>Disclaimer:</strong> This tool provides estimates only. Consult licensed HVAC contractors, solar installers, and energy auditors for accurate quotes and professional assessments before making decisions.
+      </section>
+
+      <section class="input-section card">
+        <h2>Your Property</h2>
+        
+        <div class="form-group address-input-wrap">
+          <label for="address">Address (Calgary only – from solar database)</label>
+          <input type="text" id="address" placeholder="Start typing your address..." autocomplete="on">
+          <div id="addressDropdown" class="address-dropdown"></div>
+          <span class="hint" id="addressStatus"></span>
+        </div>
+
+        <div id="map" class="map-container"></div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="dwellingType">Dwelling Type</label>
+            <select id="dwellingType">
+              <option value="singleFamily">Single-family home</option>
+              <option value="townhouse">Townhouse</option>
+              <option value="duplex">Duplex</option>
+              <option value="bungalow">Bungalow</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="installType">Installation Type</label>
+            <select id="installType">
+              <option value="newHome">New construction</option>
+              <option value="retrofit">Retrofit existing</option>
+              <option value="majorRenovation">During major renovation</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="electricityUsage">Annual electricity usage (kWh)</label>
+            <input type="number" id="electricityUsage" value="7200" min="1000" step="500">
+          </div>
+          <div class="form-group">
+            <label for="heatingUsage">Annual heating (GJ natural gas equiv.)</label>
+            <input type="number" id="heatingUsage" value="100" min="20" step="5">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Your Priority (weights the recommendation)</label>
+          <div class="priority-options">
+            <label class="priority-option">
+              <input type="radio" name="priority" value="carbon" checked>
+              <span>Carbon emissions</span>
+            </label>
+            <label class="priority-option">
+              <input type="radio" name="priority" value="capital">
+              <span>Capital cost</span>
+            </label>
+            <label class="priority-option">
+              <input type="radio" name="priority" value="utility">
+              <span>Utility cost</span>
+            </label>
+            <label class="priority-option">
+              <input type="radio" name="priority" value="payback">
+              <span>Payback period</span>
+            </label>
+          </div>
+        </div>
+
+        <button type="button" id="calculateBtn" class="btn btn-primary">Compare Options</button>
+      </section>
+
+      <section id="resultsSection" class="results-section card hidden">
+        <div class="results-header">
+          <h2>Comparison Results</h2>
+          <button type="button" id="printBtn" class="btn btn-secondary">Print Report</button>
+        </div>
+        
+        <div id="solarDataNotice" class="solar-notice hidden"></div>
+        
+        <div id="recommendation" class="recommendation-box"></div>
+        
+        <div class="comparison-table-wrap">
+          <table class="comparison-table" id="comparisonTable">
+            <thead>
+              <tr>
+                <th>System</th>
+                <th>Capital Cost</th>
+                <th>Annual Utility Cost</th>
+                <th>Annual Maintenance</th>
+                <th>Annual Carbon (tonnes)</th>
+                <th>Payback (years)</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonBody"></tbody>
+          </table>
+        </div>
+
+        <div id="equipmentRecommendations" class="equipment-section"></div>
+      </section>
+
+      <section class="resources-section card">
+        <h2>Government & Incentive Resources</h2>
+        <div class="resources-grid">
+          <a href="https://www.calgary.ca/environment/programs/clean-energy-improvement-program.html" target="_blank" rel="noopener" class="resource-card">
+            <h3>City of Calgary – CEIP</h3>
+            <p>Clean Energy Improvement Program: financing for solar & efficiency upgrades, payments via property tax.</p>
+          </a>
+          <a href="https://natural-resources.canada.ca/energy-efficiency/homes/canada-greener-homes-initiative/24831" target="_blank" rel="noopener" class="resource-card">
+            <h3>Canada Greener Homes</h3>
+            <p>Federal grants and initiatives for energy-efficient home upgrades (check current program status).</p>
+          </a>
+          <a href="https://solaralberta.ca/learn/grants-incentives/" target="_blank" rel="noopener" class="resource-card">
+            <h3>Solar Alberta</h3>
+            <p>Financial incentives, grants & rebates for residential solar in Alberta.</p>
+          </a>
+          <a href="https://alberta-solar.org/incentives/" target="_blank" rel="noopener" class="resource-card">
+            <h3>Alberta Solar Incentives</h3>
+            <p>Provincial and municipal solar rebates and financing options.</p>
+          </a>
+          <a href="https://www.calgary.ca/environment/programs/residential-solar-calculator.html" target="_blank" rel="noopener" class="resource-card">
+            <h3>Calgary Solar Calculator</h3>
+            <p>Official City of Calgary residential solar viability calculator.</p>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Calgary Home Energy Decision Tool – Estimates only. Consult professionals before making decisions.</p>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="equipment-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

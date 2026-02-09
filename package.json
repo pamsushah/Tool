@@ -1,0 +1,9 @@
+{
+  "name": "calgary-home-energy-tool",
+  "version": "1.0.0",
+  "description": "Calgary homeowners heating, cooling and solar decision tool",
+  "scripts": {
+    "start": "npx serve . -p 3000",
+    "preprocess": "node preprocess-solar.js"
+  }
+}
